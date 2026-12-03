@@ -357,3 +357,8 @@ h2.abschnitt + .breit, h2.abschnitt + div > .breit:first-child { margin-top: 0; 
 /* Sieben Kacheln: Die letzte nimmt die ganze Breite. */
 .raster .breitKachel { grid-column: 1 / -1; min-height: 64px; }
 .wahlReihe + .klapp, .stapel .klapp textarea.einfuegen { margin-top: 6px; }
+
+/* Zweiter Versuch: Vorher → Jetzt */
+.vergleich { background: var(--karte); border: 1px solid var(--linie); border-radius: 18px; padding: 14px 16px; margin: 14px 0; display: flex; flex-direction: column; gap: 2px; }
+.vergleich td.besser { color: #1a8f3c; }
+.vergleich td.schlechter { color: var(--grau); }

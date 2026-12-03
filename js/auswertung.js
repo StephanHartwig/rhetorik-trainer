@@ -1,5 +1,5 @@
 // Auswertungspaket für den Coach bauen, Ergebniscode (RT1|…) lesen, Serie der Übungstage zählen.
-import { fmtZeit, tagSchluessel } from './store.js?v=2400';
+import { fmtZeit, tagSchluessel } from './store.js?v=2401';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const AUFBAU = { klassisch: 'klassisch', frei: 'frei', these: 'Überzeugungsrede', geschichte: 'Geschichte' };
@@ -74,6 +74,12 @@ export function paketText(u, opt = {}) {
     u.bilder.forEach((b, i) => z.push((i + 1) + ' · ' + fmtZeit(b.t) + ' · ' + b.grund));
   }
   // Auflösung: Bei den kurzen Übungen will Stephan sehen, wie er es hätte sagen können – in drei Varianten.
+  const vg = u.vergleich ? vergleichZeilen(u.vergleich, kurzwerte(u)) : [];
+  if (vg.length) {
+    z.push('', 'VORIGER VERSUCH (dieselbe Aufgabe; dies ist Versuch ' + (u.versuch || 2) + ')');
+    for (const r of vg) z.push(r.name + ': vorher ' + r.vorher + ' · jetzt ' + r.jetzt);
+    if (!opt.ohneWunsch) z.push('Sag in ein bis zwei Sätzen, was sich gegenüber dem vorigen Versuch verändert hat.');
+  }
   if (opt.ohneWunsch) return z.join('\n');
   if (u.aufbau === 'these') z.push('', 'MASSSTAB ÜBERZEUGUNGSREDE', 'Die Aufgabe ist eine These, die verteidigt wird. Prüfe das ganze Gerüst: den vorgegebenen Einstieg, drei verschieden gestützte Argumente, ein Was-wäre-wenn-Bild für den Fall, dass niemand handelt, die Wiederholung der drei Punkte, eine klare Handlungsaufforderung und danach einen gesetzten Schlusspunkt. Nenne die Stelle, an der der vorgegebene Einstieg umgesetzt ist, oder sag, dass er fehlt.');
   if (u.aufbau === 'geschichte') z.push('', 'MASSSTAB GESCHICHTE', 'Die Aufgabe ist eine persönliche Geschichte in der vorgegebenen Zeit. Maßstab: ein einziges Erlebnis, Einstieg mitten in der Szene mit Ort und Zeit, Gegenwartsform, ein Wendepunkt, ein Schlusssatz mit der Lehre daraus. Das Gerüst mit drei Argumenten gilt hier nicht.');
@@ -81,6 +87,35 @@ export function paketText(u, opt = {}) {
   if (u.modus === 'schlag') z.push('', 'AUFLÖSUNG GEWÜNSCHT', 'Gib nach der Bewertung statt einer Musterantwort eine Auflösung unter der Überschrift „So hättest du es sagen können“: drei verschiedene Musterantworten auf genau diese Aussage, jede mit einer anderen Technik. Nenne zu jeder Variante die Technik und schreib die Antwort wörtlich aus, höchstens drei Sätze.');
   if (u.modus === 'einwand') z.push('', 'AUFLÖSUNG GEWÜNSCHT', 'Gib nach der Bewertung statt eines einzelnen alternativen Bildes eine Auflösung unter der Überschrift „So hättest du es sagen können“: drei verschiedene Musterantworten auf genau diesen Einwand, jede mit einem bildhaften Vergleich aus einer anderen Welt und mit der Brücke „Und genauso ist es mit …“. Schreib jede Antwort wörtlich aus, höchstens drei Sätze.');
   return z.join('\n');
+}
+
+// ---------- Zweiter Versuch: die wichtigsten Werte zweier Übungen nebeneinander ----------
+export function kurzwerte(u) {
+  const m = u.messung, s = m && m.stimme, k = u.koerper;
+  return { versuch: u.versuch || 1, soll: u.soll, ist: u.ist, note: u.ergebnis ? u.ergebnis.note : '',
+    fuell: m ? m.sprache.fuellJeMinute : null, tempo: m ? m.sprache.tempo : null,
+    pausen: s && !s.keineStimme && !s.unsicher ? s.pausen : null,
+    melodie: s && !s.keineStimme && s.tonSchwankung != null ? s.tonSchwankung : null,
+    blick: k && !k.fehler && k.blick != null ? k.blick : null };
+}
+// a: Kurzwerte vorher, b: Kurzwerte jetzt. urteil ist nur gesetzt, wo „besser“ eindeutig ist.
+export function vergleichZeilen(a, b) {
+  const z = [];
+  const dazu = (name, x, y, text, gut) => {
+    if (x == null || y == null || !isFinite(x) || !isFinite(y)) return;
+    const g = gut ? gut(x, y) : 0;
+    z.push({ name, vorher: text(x), jetzt: text(y), pfeil: y > x ? '↑' : y < x ? '↓' : '=', urteil: g > 0 ? 'besser' : g < 0 ? 'schlechter' : '' });
+  };
+  const ab = (k) => (k.soll ? Math.round((k.ist - k.soll) / k.soll * 100) : null);
+  dazu('Zeitabweichung', ab(a), ab(b), (v) => vz(v) + ' %', (x, y) => Math.abs(x) - Math.abs(y));
+  dazu('Füllwörter je Minute', a.fuell, b.fuell, komma, (x, y) => x - y);
+  dazu('Tempo', a.tempo, b.tempo, (v) => v + ' Wörter/Min.');
+  dazu('Pausen', a.pausen, b.pausen, String);
+  dazu('Stimmmelodie', a.melodie, b.melodie, (v) => komma(v) + ' Halbtöne');
+  dazu('Blick zur Kamera', a.blick, b.blick, (v) => v + ' %', (x, y) => y - x);
+  const na = noteZahl(a.note), nb = noteZahl(b.note);
+  if (na != null && nb != null) z.push({ name: 'Note', vorher: a.note, jetzt: b.note, pfeil: nb < na ? '↑' : nb > na ? '↓' : '=', urteil: nb < na ? 'besser' : nb > na ? 'schlechter' : '' });
+  return z;
 }
 
 // ---------- Ergebniscode ----------

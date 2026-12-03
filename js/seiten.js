@@ -1,16 +1,16 @@
 // Ergebnis einer Übung, Verlaufsliste, eigene Begriffe
-import { h, fuelle, kopf, geheZu, datumText, mb, klappe, menue, zurueckZiel } from './ui.js?v=2400';
-import { fmtZeit, laden } from './store.js?v=2400';
-import { uebungLaden, alleUebungen, uebungLoeschen, aufnahmeDatei, speicherStand, uebungSpeichern, bilderLaden, stueckeLaden, pcmLaden } from './db.js?v=2400';
-import { koerperMessen } from './koerper.js?v=2400';
-import { coachTeil } from './coach.js?v=2400';
-import { eigeneBegriffe, eigenenHinzufuegen, eigenenLoeschen } from './begriffe.js?v=2400';
-import { klaraDatei, dateiAbgeben } from './sicherung.js?v=2400';
-import { artName, aufbauName } from './auswertung.js?v=2400';
-import * as I from './impulse.js?v=2400';
-import { messen, MODELLE, luftHolen } from './messung.js?v=2400';
-import { wachAn, wachAus, wachOk, erkennungSchliessen } from './geraet.js?v=2400';
-import { lauf, laufend, koerperModus, setzeKoerperModus, absturzPruefen } from './messlauf.js?v=2400';
+import { h, fuelle, kopf, geheZu, datumText, mb, klappe, menue, zurueckZiel } from './ui.js?v=2401';
+import { fmtZeit, laden } from './store.js?v=2401';
+import { uebungLaden, alleUebungen, uebungLoeschen, aufnahmeDatei, speicherStand, uebungSpeichern, bilderLaden, stueckeLaden, pcmLaden } from './db.js?v=2401';
+import { koerperMessen } from './koerper.js?v=2401';
+import { coachTeil } from './coach.js?v=2401';
+import { eigeneBegriffe, eigenenHinzufuegen, eigenenLoeschen } from './begriffe.js?v=2401';
+import { klaraDatei, dateiAbgeben } from './sicherung.js?v=2401';
+import { artName, aufbauName, kurzwerte, vergleichZeilen } from './auswertung.js?v=2401';
+import * as I from './impulse.js?v=2401';
+import { messen, MODELLE, luftHolen } from './messung.js?v=2401';
+import { wachAn, wachAus, wachOk, erkennungSchliessen } from './geraet.js?v=2401';
+import { lauf, laufend, koerperModus, setzeKoerperModus, absturzPruefen } from './messlauf.js?v=2401';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const ENDE = { speicherfehler: 'Fehler beim Speichern', abbruch: 'Aufnahme wurde unterbrochen', tippen: 'Fertig getippt', handzeichen: 'Handzeichen', schweigen: 'Schweigen', automatisch: 'automatisch nach 10 Minuten Überziehung' };
@@ -260,7 +260,21 @@ export function uebungSeite(app, id) {
     // Ganz oben steht nur das Ergebnis: die Note. Antippen springt zur Bewertung.
     const notenKarte = h('button', { class: 'notenKarte', hidden: true, onclick: () => A3.el.scrollIntoView({ block: 'start', behavior: 'smooth' }) });
     const fertig = u.status === 'fertig';
+    // Zweiter Versuch: Werte des vorigen Versuchs holen und nebeneinander zeigen
+    const vergleichBox = h('div', {});
+    if (u.vorher) { try { const v = await uebungLaden(u.vorher); if (v) u.vergleich = kurzwerte(v); } catch (e) {} if (!aktiv) return; }
+    const zeigeVergleich = () => {
+      if (!u.vergleich) { fuelle(vergleichBox); return; }
+      const z = vergleichZeilen(u.vergleich, kurzwerte(u));
+      fuelle(vergleichBox, h('div', { class: 'vergleich' },
+        h('b', {}, 'Vorher → Jetzt'), h('span', { class: 'grau' }, (u.vergleich.versuch || 1) + '. und ' + (u.versuch || 2) + '. Versuch derselben Aufgabe'),
+        h('table', { class: 'werte' }, z.map((r) => h('tr', {}, h('td', {}, r.name), h('td', { class: r.urteil }, r.vorher + ' → ' + r.jetzt + ' ' + (r.urteil === 'besser' ? '✓' : r.pfeil))))),
+        h('div', { class: 'hinweis' }, u.messung && u.vergleich.tempo != null ? 'Grün mit Haken heißt besser. Bei Tempo, Pausen und Stimmmelodie zeigt der Pfeil nur die Richtung.'
+          : u.messung ? 'Der vorige Versuch ist noch nicht gemessen. Öffne ihn im Verlauf und berechne dort die Messwerte.' : 'Nach der Messung stehen hier auch Füllwörter, Tempo, Pausen und Blick.')));
+    };
+    const nochmalKnopf = fertig && u.aufgabe && u.soll ? h('button', { class: 'breit', onclick: () => geheZu('#/nochmal/' + u.id) }, 'Noch einmal versuchen') : null;
     const zeigeSchritte = () => {
+      zeigeVergleich();
       const bewertet = !!(u.feedback || u.ergebnis);
       A1.setze(fertig ? 'ok' : 'dran', fertig ? fmtZeit(u.ist) + ' von ' + fmtZeit(u.soll) : 'nicht sauber beendet');
       A2.setze(u.messung ? 'ok' : 'dran', u.messung ? '' : 'als Nächstes');
@@ -316,14 +330,14 @@ export function uebungSeite(app, id) {
         mess && mess.wiederholen ? { text: 'Messung wiederholen', tun: mess.wiederholen } : null,
         { text: 'Übung löschen', rot: true, tun: loeschen }]) }),
       h('div', { class: 'begriffTitel', lang: 'de' }, u.aufgabe),
-      h('p', { class: 'grau' }, artName(u) + (u.art ? ' (' + u.art + ')' : '') + ' · ' + datumText(u.datum)),
+      h('p', { class: 'grau' }, artName(u) + (u.art ? ' (' + u.art + ')' : '') + (u.versuch > 1 ? ' · ' + u.versuch + '. Versuch' : '') + ' · ' + datumText(u.datum)),
       notenKarte,
       klaraInfo,
       A1.el,
       !fertig ? [h('p', { class: 'warn' }, 'Diese Aufnahme wurde nicht sauber beendet, zum Beispiel weil die App geschlossen wurde oder der Bildschirm ausging.'), rettenKnopf, rettenInfo] : null,
       u.fehler ? h('p', { class: 'hinweis fehler' }, 'Beim Speichern der Aufnahme gab es einen Fehler' + (u.beendetDurch === 'speicherfehler' ? ', deshalb wurde sie sofort beendet. Vermutlich ist der Speicher voll: Bitte im Verlauf alte Aufnahmen löschen.' : '.') + ' (' + u.fehler + ')') : null,
       u.ohneAufnahme ? [h('p', { class: 'grau' }, 'Diese Übung stammt aus einer Sicherung. Video und Einzelbilder sind nicht dabei, neu messen geht deshalb nicht.'), h('div', { class: 'stapel' }, zeitKlappe(u))] : aufnahmeInhalt,
-      fertig ? [A2.el, mess, A3.el, coach] : null);
+      fertig ? [A2.el, mess, vergleichBox, nochmalKnopf, A3.el, coach] : null);
     const datei = await aufnahmeDatei(u);
     if (!aktiv) return;
     if (!datei) { fuelle(aufnahmeInhalt, h('p', { class: 'grau' }, 'Zu dieser Übung ist keine Aufnahme gespeichert.'), h('div', { class: 'stapel' }, zeitKlappe(u))); return; }

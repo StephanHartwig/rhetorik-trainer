@@ -1,12 +1,12 @@
 // Ablauf einer Übung mit Aufnahme (Stegreifrede, Schlagfertigkeit, Einwand, Pitch):
 // Einrichten → Aufgabe (+ Vorbereitung) → Aufnahme mit Timer → Ergebnis
-import { h, fuelle, kopf, chips, klappe, geheZu, REDEZEITEN, mb } from './ui.js?v=2400';
-import { fmtZeit, signalFuer, tagSchluessel } from './store.js?v=2400';
-import { ziehe, zieheAus } from './begriffe.js?v=2400';
-import { zieheImpuls, zieheEinwand } from './impulse.js?v=2400';
-import { uebungSpeichern, uebungLoeschen, speicherStand } from './db.js?v=2400';
-import * as G from './geraet.js?v=2400';
-import { PITCHZEITEN, LAENGE, pitchAngaben, merkePitch, zieheKniff } from './pitch.js?v=2400';
+import { h, fuelle, kopf, chips, klappe, geheZu, REDEZEITEN, mb } from './ui.js?v=2401';
+import { fmtZeit, signalFuer, tagSchluessel } from './store.js?v=2401';
+import { ziehe, zieheAus } from './begriffe.js?v=2401';
+import { zieheImpuls, zieheEinwand } from './impulse.js?v=2401';
+import { uebungSpeichern, uebungLoeschen, speicherStand } from './db.js?v=2401';
+import * as G from './geraet.js?v=2401';
+import { PITCHZEITEN, LAENGE, pitchAngaben, merkePitch, zieheKniff } from './pitch.js?v=2401';
 
 const STILLE_SEK = 6;       // so lange Schweigen, dann Nachfrage (nur Ganzkörper)
 const FRAGE_SEK = 5;        // so lange läuft die Nachfrage
@@ -29,13 +29,14 @@ const REDEART = {
 
 // opt.modus: 'rede' | 'schlag' | 'einwand' | 'pitch'
 // opt.redeArt: legt die Art der Rede fest (Tagesprogramm); sonst gilt die Einstellung.
+// opt.nochmal: eine frühere Übung – dieselbe Aufgabe mit derselben Zeit noch einmal, ohne Vorbereitung.
 // opt.heute: { nr, aufgabe(), fertig(meta) } für das Tagesprogramm – dort bleibt verdeckt, welche Übung kommt.
 export function redeAblauf(app, E, merke, opt = {}) {
-  const modus = opt.modus || 'rede', heute = opt.heute || null;
-  const redeArt = () => (modus !== 'rede' ? '' : REDEART[opt.redeArt] ? opt.redeArt : E.redeArt);
+  const modus = opt.modus || 'rede', heute = opt.heute || null, alt = opt.nochmal || null;
+  const redeArt = () => (modus !== 'rede' ? '' : alt ? (alt.aufbau === 'these' || alt.aufbau === 'geschichte' ? alt.aufbau : 'begriff') : REDEART[opt.redeArt] ? opt.redeArt : E.redeArt);
   const art = () => (modus === 'rede' ? REDEART[redeArt()] : ART[modus]);
-  const sollZeit = () => (modus === 'pitch' ? E.pitchzeit : modus !== 'rede' ? (modus === 'schlag' ? E.antwortSchlag : E.antwortEinwand) : E.redezeit);
-  const vorZeit = modus === 'rede' || modus === 'pitch' ? E.vorbereitung : 0;
+  const sollZeit = () => (alt ? alt.soll : modus === 'pitch' ? E.pitchzeit : modus !== 'rede' ? (modus === 'schlag' ? E.antwortSchlag : E.antwortEinwand) : E.redezeit);
+  const vorZeit = !alt && (modus === 'rede' || modus === 'pitch') ? E.vorbereitung : 0;
   let aktiv = true, takt = null, aufnahme = null, messer = null, strom = null, pose = null, meta = null, ton = null;
   const video = h('video', { class: 'vorschau', playsinline: true, autoplay: true });
   video.muted = true;
@@ -61,7 +62,7 @@ export function redeAblauf(app, E, merke, opt = {}) {
     const platz = h('div', { class: 'hinweis' });
     const zeitHinweis = h('div', { class: 'hinweis' });
     const ausHinweis = h('div', { class: 'hinweis' });
-    const knopf = h('button', { class: 'gross', disabled: true, onclick: begriffZeigen }, heute ? 'Aufgabe ' + heute.nr + ' zeigen' : art().knopf);
+    const knopf = h('button', { class: 'gross', disabled: true, onclick: begriffZeigen }, heute ? 'Aufgabe ' + heute.nr + ' zeigen' : alt ? 'Noch einmal starten' : art().knopf);
     let kameraBereit = false, platzReicht = true, kameraLauf = 0, waechter = null, selbstNeu = 0;
     const knopfStand = () => { knopf.disabled = !(kameraBereit && platzReicht); };
 
@@ -131,13 +132,14 @@ export function redeAblauf(app, E, merke, opt = {}) {
     const satz = h('p', { class: 'grau' });
     const artStand = () => {
       if (heute) { satz.textContent = 'Was kommt, siehst du erst nach dem Antippen. Kein Tauschen, kein Überspringen.'; return; }
+      if (alt) { satz.textContent = 'Gleiche Aufgabe, gleiche Zeit, ohne Vorbereitung. Die Aufnahme läuft sofort los. Danach siehst du beide Versuche im Vergleich.'; return; }
       knopf.textContent = modus === 'pitch' && E.pitchVorgabe === 'kniff' ? 'Kniff zeigen' : art().knopf; satz.textContent = art().satz;
     };
     const artChips = chips([['begriff', 'Begriff'], ['these', 'Überzeugung'], ['geschichte', 'Geschichte']], E.redeArt, (v) => { merke('redeArt', v); artStand(); hinweise(); });
     const wahl = (name, ...inhalt) => h('div', { class: 'wahlReihe' }, h('span', { class: 'name' }, name), inhalt);
     // Pitch: Dauer, Vorgabe und die eigenen Angaben. Jeder pitcht sein eigenes Angebot; der Coach bekommt die Angaben mit.
     let pitchTeil = null;
-    if (modus === 'pitch') {
+    if (modus === 'pitch' && !alt) {
       const P = pitchAngaben();
       const vorgabeHinweis = h('div', { class: 'hinweis' });
       const vorgabeStand = () => { vorgabeHinweis.textContent = E.pitchVorgabe === 'kniff' ? 'Du bekommst einen Kniff und eine Tonart, mit denen dein Pitch auffällt.' : 'Du pitchst ohne Vorgabe, so wie du es vorbereitet hast.'; };
@@ -163,14 +165,15 @@ export function redeAblauf(app, E, merke, opt = {}) {
     }
 
     fuelle(app,
-      kopf(heute ? 'Heute üben' : ART[modus].titel),
+      kopf(heute ? 'Heute üben' : alt ? 'Noch einmal versuchen' : ART[modus].titel),
+      alt ? [h('div', { class: 'begriffTitel', lang: 'de' }, alt.aufgabe), h('p', { class: 'grau' }, art().titel + ' · ' + fmtZeit(alt.soll) + ' · ' + ((alt.versuch || 1) + 1) + '. Versuch')] : null,
       heute ? h('div', { class: 'begriffTitel' }, 'Aufgabe ' + heute.nr + ' von 2') : null,
       heute && heute.nr === 2 ? h('p', {}, 'Aufgabe 1 ist geschafft. Die Auswertung machst du nach beiden Aufgaben.') : null,
       video, kameraStand, meldung, neuKnopf,
       h('div', { class: 'stapel' },
-        heute || modus !== 'rede' ? null : wahl('Art der Rede', artChips.el),
+        heute || alt || modus !== 'rede' ? null : wahl('Art der Rede', artChips.el),
         pitchTeil,
-        heute || modus === 'pitch' ? null : modus === 'rede' ? wahl('Redezeit', zeitWahl, zeitHinweis)
+        heute || alt || modus === 'pitch' ? null : modus === 'rede' ? wahl('Redezeit', zeitWahl, zeitHinweis)
           : wahl('Antwortzeit', h('div', { class: 'festWert' }, fmtZeit(sollZeit()), h('span', { class: 'grau' }, ' · ändern im Zahnrad auf dem Startbildschirm'))),
         wahl('Bildausschnitt', ausChips.el, ausHinweis)),
       platz,
@@ -193,9 +196,9 @@ export function redeAblauf(app, E, merke, opt = {}) {
     G.tonAn(); G.wachAn();                       // beides muss direkt im Antippen starten
     const ganz = E.ausschnitt === 'ganz';
     const soll = sollZeit(), nurTon = soll > 1200;
-    const pitch = modus === 'pitch' ? pitchAngaben() : null;
-    const kniff = pitch && E.pitchVorgabe === 'kniff' ? zieheKniff() : null;
-    const b = pitch ? { text: kniff ? kniff.text : pitch.thema || 'Dein Pitch', zusatz: kniff ? 'Tonart: ' + kniff.tonart : '' } : heute ? heute.aufgabe() : modus === 'rede' ? (redeArt() === 'begriff' ? ziehe(E.fachAnteil) : zieheAus(redeArt())) : modus === 'schlag' ? zieheImpuls() : zieheEinwand();
+    const pitch = modus !== 'pitch' ? null : alt ? { angebot: alt.angebot || '', thema: alt.thema || '', wunsch: alt.wunsch || '' } : pitchAngaben();
+    const kniff = !pitch ? null : alt ? (alt.kniff ? { text: alt.kniff, tonart: alt.tonart || '' } : null) : E.pitchVorgabe === 'kniff' ? zieheKniff() : null;
+    const b = alt && !pitch ? { text: alt.aufgabe, kategorie: alt.kategorie || '', art: alt.art || '', einstieg: alt.einstieg || '' } : pitch ? { text: kniff ? kniff.text : pitch.thema || 'Dein Pitch', zusatz: kniff ? 'Tonart: ' + kniff.tonart : '' } : heute ? heute.aufgabe() : modus === 'rede' ? (redeArt() === 'begriff' ? ziehe(E.fachAnteil) : zieheAus(redeArt())) : modus === 'schlag' ? zieheImpuls() : zieheEinwand();
     if (!b || !b.text) { G.wachAus(); einrichten('Für diese Übung ließ sich keine Aufgabe ziehen. Bitte die App neu laden.'); return; }
     if (ganz) G.poseLaden().then((p) => { pose = p; }).catch(() => { handInfo.textContent = 'Handzeichen nicht verfügbar. Beenden durch Schweigen oder Antippen.'; });
     try { messer = G.pegelMesser(strom); } catch (e) { messer = null; }
@@ -249,7 +252,7 @@ export function redeAblauf(app, E, merke, opt = {}) {
       proben.length = 0;
       const jetzt = new Date();
       meta = { id: String(jetzt.getTime()), datum: jetzt.toISOString(), tag: tagSchluessel(jetzt), modus, aufgabe: pitch ? (pitch.thema || pitch.angebot || 'Pitch').slice(0, 80) : b.text, kategorie: b.kategorie || '', art: b.art || '',
-               aufbau: modus === 'rede' ? (redeArt() === 'begriff' ? E.aufbau : redeArt()) : '', einstieg: b.einstieg || '', ...(pitch ? { angebot: pitch.angebot, thema: pitch.thema, wunsch: pitch.wunsch, kniff: kniff ? kniff.text : '', tonart: kniff ? kniff.tonart : '' } : {}), heute: heute ? heute.nr : 0, ausschnitt: E.ausschnitt, soll, ist: 0, typ: nurTon ? 'ton' : 'video', status: 'läuft', groesse: 0 };
+               aufbau: alt ? alt.aufbau || '' : modus === 'rede' ? (redeArt() === 'begriff' ? E.aufbau : redeArt()) : '', einstieg: b.einstieg || '', ...(pitch ? { angebot: pitch.angebot, thema: pitch.thema, wunsch: pitch.wunsch, kniff: kniff ? kniff.text : '', tonart: kniff ? kniff.tonart : '' } : {}), heute: heute ? heute.nr : 0, ...(alt ? { vorher: alt.id, versuch: (alt.versuch || 1) + 1 } : {}), ausschnitt: E.ausschnitt, soll, ist: 0, typ: nurTon ? 'ton' : 'video', status: 'läuft', groesse: 0 };
       uebungSpeichern(meta).catch(() => {});
       try { aufnahme = G.aufnahmeStarten(strom, meta.id, nurTon); }
       catch (e) { zurueck('Die Aufnahme ließ sich nicht starten (' + (e.name || e.message || 'Fehler') + '). Bitte noch einmal versuchen.'); return; }

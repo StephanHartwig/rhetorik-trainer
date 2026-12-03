@@ -1,20 +1,21 @@
 // Rhetorik-Trainer · Startbildschirm, Einstellungen, Seitenwechsel
-import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2400';
-import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2400';
-import { redeAblauf } from './rede.js?v=2400';
-import { uebungSeite, eigeneSeite } from './seiten.js?v=2400';
-import { verlaufSeite, startInfo } from './verlauf.js?v=2400';
-import { autoSeite } from './auto-seite.js?v=2400';
-import { lauf, laufend } from './messlauf.js?v=2400';
-import { autoStand } from './auto.js?v=2400';
-import { eigeneBegriffe } from './begriffe.js?v=2400';
-import { eigene } from './impulse.js?v=2400';
-import { heuteSeite, heuteStand } from './heute.js?v=2400';
-import { stimmeSeite } from './stimme.js?v=2400';
-import { merkSeite } from './merk.js?v=2400';
-import { PITCHZEITEN } from './pitch.js?v=2400';
+import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2401';
+import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2401';
+import { redeAblauf } from './rede.js?v=2401';
+import { uebungSeite, eigeneSeite } from './seiten.js?v=2401';
+import { verlaufSeite, startInfo } from './verlauf.js?v=2401';
+import { autoSeite } from './auto-seite.js?v=2401';
+import { lauf, laufend } from './messlauf.js?v=2401';
+import { autoStand } from './auto.js?v=2401';
+import { eigeneBegriffe } from './begriffe.js?v=2401';
+import { eigene } from './impulse.js?v=2401';
+import { heuteSeite, heuteStand } from './heute.js?v=2401';
+import { stimmeSeite } from './stimme.js?v=2401';
+import { merkSeite } from './merk.js?v=2401';
+import { uebungLaden } from './db.js?v=2401';
+import { PITCHZEITEN } from './pitch.js?v=2401';
 
-const VERSION = 2400;
+const VERSION = 2401;
 // Ab 20.1 steckt die Unterstufe in der Zahl: 2001 wird als „20.1“ angezeigt.
 const fassungText = (n) => (n >= 1000 ? Math.floor(n / 100) + '.' + (n % 100) : String(n));
 const app = document.getElementById('app');
@@ -148,11 +149,23 @@ function zeigen() {
   if (aufraeumen) { try { aufraeumen(); } catch (e) {} aufraeumen = null; }
   const pfad = location.hash.replace(/^#\/?/, '');
   // Woher kommt man? Danach richtet sich „Zurück“ auf der Ergebnisseite. Der Startbildschirm schließt alle Aufklappzeilen.
-  if (pfad.startsWith('uebung/') && !letzterPfad.startsWith('uebung/')) merkeHerkunft('#/' + letzterPfad);
+  if (pfad.startsWith('uebung/') && !letzterPfad.startsWith('uebung/')) merkeHerkunft(letzterPfad.startsWith('nochmal/') ? '#/verlauf' : '#/' + letzterPfad);
   if (pfad === '') klappenVergessen();
   letzterPfad = pfad;
   window.scrollTo(0, 0);
   if (pfad === 'rede') { aufraeumen = redeAblauf(app, E, merke); return; }
+  // Zweiter Versuch: dieselbe Aufgabe wie in einer früheren Übung
+  if (pfad.startsWith('nochmal/')) {
+    let weg = false, innen = null;
+    aufraeumen = () => { weg = true; if (innen) innen(); };
+    fuelle(app, kopf('Noch einmal versuchen'), h('p', { class: 'grau' }, 'Lade …'));
+    uebungLaden(pfad.slice(8)).then((alt) => {
+      if (weg) return;
+      if (!alt || !alt.aufgabe || !alt.soll) { fuelle(app, kopf('Noch einmal versuchen'), h('p', {}, 'Diese Übung gibt es nicht mehr.')); return; }
+      innen = redeAblauf(app, E, merke, { modus: alt.modus, nochmal: alt });
+    }).catch(() => { if (!weg) fuelle(app, kopf('Noch einmal versuchen'), h('p', {}, 'Die Übung ließ sich nicht laden.')); });
+    return;
+  }
   if (pfad.startsWith('uebung/')) { aufraeumen = uebungSeite(app, pfad.slice(7)); return; }
   if (pfad === 'verlauf') { aufraeumen = verlaufSeite(app); return; }
   if (pfad === 'schlag' || pfad === 'einwand' || pfad === 'pitch') { aufraeumen = redeAblauf(app, E, merke, { modus: pfad }); return; }

@@ -1,10 +1,10 @@
 // Verlauf: Kurven und Liste aller Übungen. Dazu die Zeile für den Startbildschirm (Serie, Aufgabe für morgen).
-import { h, fuelle, kopf, geheZu, datumText, mb, chips, menue, istOffen, merkeOffen } from './ui.js?v=2400';
-import { fmtZeit } from './store.js?v=2400';
-import { alleUebungen, speicherStand, uebungLoeschen } from './db.js?v=2400';
-import { noteZahl, serie, aufgabeFuerMorgen, artName } from './auswertung.js?v=2400';
-import { sicherungBauen, sicherungPruefen, sicherungEinlesen, dateiAbgeben } from './sicherung.js?v=2400';
-import { entwirren } from './auto.js?v=2400';
+import { h, fuelle, kopf, geheZu, datumText, mb, chips, menue, istOffen, merkeOffen } from './ui.js?v=2401';
+import { fmtZeit } from './store.js?v=2401';
+import { alleUebungen, speicherStand, uebungLoeschen } from './db.js?v=2401';
+import { noteZahl, serie, aufgabeFuerMorgen, artName } from './auswertung.js?v=2401';
+import { sicherungBauen, sicherungPruefen, sicherungEinlesen, dateiAbgeben } from './sicherung.js?v=2401';
+import { entwirren } from './auto.js?v=2401';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const komma = (x) => String(x).replace('.', ',');
@@ -137,7 +137,7 @@ export function verlaufSeite(app) {
           h('span', { class: 'eInhalt' },
             h('span', { class: 'e1', lang: 'de' }, u.aufgabe),
             // Nur das Nötigste: Datum, Dauer, Art. Alles Weitere steht in der geöffneten Übung.
-            h('span', { class: 'e2' }, [tag(u.datum), u.status === 'fertig' ? fmtZeit(u.ist) : 'nicht sauber beendet', artName(u)].join(' · '))),
+            h('span', { class: 'e2' }, [tag(u.datum), u.status === 'fertig' ? fmtZeit(u.ist) : 'nicht sauber beendet', artName(u), u.versuch > 1 ? u.versuch + '. Versuch' : ''].filter(Boolean).join(' · '))),
           u.ergebnis ? h('span', { class: 'note' }, u.ergebnis.note) : null,
           h('span', { class: 'pfeil' }, '›'));
         const grund = h('div', { class: 'wischLoesch' }, 'Löschen');
