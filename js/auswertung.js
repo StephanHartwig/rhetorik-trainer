@@ -1,5 +1,5 @@
 // Auswertungspaket für den Coach bauen, Ergebniscode (RT1|…) lesen, Serie der Übungstage zählen.
-import { fmtZeit, tagSchluessel } from './store.js?v=2300';
+import { fmtZeit, tagSchluessel } from './store.js?v=2400';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const AUFBAU = { klassisch: 'klassisch', frei: 'frei', these: 'Überzeugungsrede', geschichte: 'Geschichte' };
@@ -97,7 +97,7 @@ export function codeLesen(text) {
     const name = t.slice(0, i).trim(), wert = t.slice(i + 1).trim();
     if (name === 'Note') erg.note = wert.replace(/\s+/g, '').replace('–', '-').replace('−', '-');
     else if (name === 'Aufgabe') erg.aufgabe = wert;
-    else if (/^(0|0[.,]5|1)$/.test(wert)) erg.punkte[name] = Number(wert.replace(',', '.'));
+    else if (/^(0([.,]0+)?|0[.,]50*|1([.,]0+)?)$/.test(wert)) erg.punkte[name] = Number(wert.replace(',', '.'));
   }
   if (!erg.note || noteZahl(erg.note) == null) return null;
   return erg;

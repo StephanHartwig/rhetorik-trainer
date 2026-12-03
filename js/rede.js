@@ -1,12 +1,12 @@
 // Ablauf einer Übung mit Aufnahme (Stegreifrede, Schlagfertigkeit, Einwand, Pitch):
 // Einrichten → Aufgabe (+ Vorbereitung) → Aufnahme mit Timer → Ergebnis
-import { h, fuelle, kopf, chips, klappe, geheZu, REDEZEITEN, mb } from './ui.js?v=2300';
-import { fmtZeit, signalFuer, tagSchluessel } from './store.js?v=2300';
-import { ziehe, zieheAus } from './begriffe.js?v=2300';
-import { zieheImpuls, zieheEinwand } from './impulse.js?v=2300';
-import { uebungSpeichern, uebungLoeschen, speicherStand } from './db.js?v=2300';
-import * as G from './geraet.js?v=2300';
-import { PITCHZEITEN, pitchAngaben, merkePitch, zieheKniff } from './pitch.js?v=2300';
+import { h, fuelle, kopf, chips, klappe, geheZu, REDEZEITEN, mb } from './ui.js?v=2400';
+import { fmtZeit, signalFuer, tagSchluessel } from './store.js?v=2400';
+import { ziehe, zieheAus } from './begriffe.js?v=2400';
+import { zieheImpuls, zieheEinwand } from './impulse.js?v=2400';
+import { uebungSpeichern, uebungLoeschen, speicherStand } from './db.js?v=2400';
+import * as G from './geraet.js?v=2400';
+import { PITCHZEITEN, LAENGE, pitchAngaben, merkePitch, zieheKniff } from './pitch.js?v=2400';
 
 const STILLE_SEK = 6;       // so lange Schweigen, dann Nachfrage (nur Ganzkörper)
 const FRAGE_SEK = 5;        // so lange läuft die Nachfrage
@@ -146,7 +146,7 @@ export function redeAblauf(app, E, merke, opt = {}) {
       const stand = h('span', { class: 'wert' });
       const standText = () => { const a = pitchAngaben(); stand.textContent = a.angebot ? 'eingetragen ✓' : 'fehlt'; };
       const feld = (name, schluessel, platz, zeilen) => {
-        const el = h(zeilen ? 'textarea' : 'input', { class: zeilen ? 'einfuegen' : 'text', placeholder: platz, maxlength: schluessel === 'angebot' ? 300 : 160, 'aria-label': name, ...(zeilen ? { rows: zeilen } : { type: 'text', enterkeyhint: 'done' }) });
+        const el = h(zeilen ? 'textarea' : 'input', { class: zeilen ? 'einfuegen' : 'text', placeholder: platz, maxlength: LAENGE[schluessel], 'aria-label': name, ...(zeilen ? { rows: zeilen } : { type: 'text', enterkeyhint: 'done' }) });
         el.value = P[schluessel];
         el.addEventListener('input', () => { merkePitch(schluessel, el.value); standText(); });
         return [h('div', { class: 'hinweis' }, name), el];
@@ -196,6 +196,7 @@ export function redeAblauf(app, E, merke, opt = {}) {
     const pitch = modus === 'pitch' ? pitchAngaben() : null;
     const kniff = pitch && E.pitchVorgabe === 'kniff' ? zieheKniff() : null;
     const b = pitch ? { text: kniff ? kniff.text : pitch.thema || 'Dein Pitch', zusatz: kniff ? 'Tonart: ' + kniff.tonart : '' } : heute ? heute.aufgabe() : modus === 'rede' ? (redeArt() === 'begriff' ? ziehe(E.fachAnteil) : zieheAus(redeArt())) : modus === 'schlag' ? zieheImpuls() : zieheEinwand();
+    if (!b || !b.text) { G.wachAus(); einrichten('Für diese Übung ließ sich keine Aufgabe ziehen. Bitte die App neu laden.'); return; }
     if (ganz) G.poseLaden().then((p) => { pose = p; }).catch(() => { handInfo.textContent = 'Handzeichen nicht verfügbar. Beenden durch Schweigen oder Antippen.'; });
     try { messer = G.pegelMesser(strom); } catch (e) { messer = null; }
     G.pcmVorbereiten().catch(() => {});       // Mitschnitt der Tonspur schon jetzt laden

@@ -1,12 +1,13 @@
 // Pitch: die Kurzvorstellung des eigenen Angebots in 30 bis 60 Sekunden.
 // Jeder pitcht sein eigenes Unternehmen: Angebot und Thema gibt der Nutzer selbst ein, sie bleiben auf dem Gerät.
 // Die App zieht auf Wunsch einen Kniff, mit dem der Pitch auffällt. Die eingebaute Liste wird nirgends angezeigt.
-import { PITCH } from './pitch-daten.js?v=2300';
+import { PITCH } from './pitch-daten.js?v=2400';
+import { zieheNeu } from './begriffe.js?v=2400';
 
 const K = 'rt.pitch', K_WEG = 'rt.pitch.verbraucht';
 export const PITCHZEITEN = [[30, '30 s'], [45, '45 s'], [60, '60 s']];
 const TONARTEN = ['ernst', 'humorvoll', 'provokant'];
-const LAENGE = { angebot: 300, thema: 120, wunsch: 160 };
+export const LAENGE = { angebot: 300, thema: 120, wunsch: 160 };
 
 let vorrat;
 function liste() {
@@ -36,11 +37,7 @@ export function merkePitch(feld, text) {
 
 // Zieht einen Kniff ohne Wiederholung, bis die Liste durch ist, und würfelt dazu die Tonart.
 export function zieheKniff() {
-  const alle = liste().kniff;
-  let weg = lies(K_WEG, []).filter((t) => alle.includes(t));
-  if (weg.length >= alle.length) weg = [];
-  const frei = alle.filter((t) => !weg.includes(t));
-  const text = frei[Math.floor(Math.random() * frei.length)];
-  weg.push(text); schreib(K_WEG, weg);
-  return { text, tonart: TONARTEN[Math.floor(Math.random() * TONARTEN.length)] };
+  const z = zieheNeu(liste().kniff, lies(K_WEG, []));
+  schreib(K_WEG, z.weg);
+  return { text: z.text, tonart: TONARTEN[Math.floor(Math.random() * TONARTEN.length)] };
 }

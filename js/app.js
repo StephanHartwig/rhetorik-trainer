@@ -1,20 +1,20 @@
 // Rhetorik-Trainer · Startbildschirm, Einstellungen, Seitenwechsel
-import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2300';
-import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2300';
-import { redeAblauf } from './rede.js?v=2300';
-import { uebungSeite, eigeneSeite } from './seiten.js?v=2300';
-import { verlaufSeite, startInfo } from './verlauf.js?v=2300';
-import { autoSeite } from './auto-seite.js?v=2300';
-import { lauf, laufend } from './messlauf.js?v=2300';
-import { autoStand } from './auto.js?v=2300';
-import { eigeneBegriffe } from './begriffe.js?v=2300';
-import { eigene } from './impulse.js?v=2300';
-import { heuteSeite, heuteStand } from './heute.js?v=2300';
-import { stimmeSeite } from './stimme.js?v=2300';
-import { merkSeite } from './merk.js?v=2300';
-import { PITCHZEITEN } from './pitch.js?v=2300';
+import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2400';
+import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2400';
+import { redeAblauf } from './rede.js?v=2400';
+import { uebungSeite, eigeneSeite } from './seiten.js?v=2400';
+import { verlaufSeite, startInfo } from './verlauf.js?v=2400';
+import { autoSeite } from './auto-seite.js?v=2400';
+import { lauf, laufend } from './messlauf.js?v=2400';
+import { autoStand } from './auto.js?v=2400';
+import { eigeneBegriffe } from './begriffe.js?v=2400';
+import { eigene } from './impulse.js?v=2400';
+import { heuteSeite, heuteStand } from './heute.js?v=2400';
+import { stimmeSeite } from './stimme.js?v=2400';
+import { merkSeite } from './merk.js?v=2400';
+import { PITCHZEITEN } from './pitch.js?v=2400';
 
-const VERSION = 2300;
+const VERSION = 2400;
 // Ab 20.1 steckt die Unterstufe in der Zahl: 2001 wird als „20.1“ angezeigt.
 const fassungText = (n) => (n >= 1000 ? Math.floor(n / 100) + '.' + (n % 100) : String(n));
 const app = document.getElementById('app');

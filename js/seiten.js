@@ -1,16 +1,16 @@
 // Ergebnis einer Übung, Verlaufsliste, eigene Begriffe
-import { h, fuelle, kopf, geheZu, datumText, mb, klappe, menue, zurueckZiel } from './ui.js?v=2300';
-import { fmtZeit, laden } from './store.js?v=2300';
-import { uebungLaden, alleUebungen, uebungLoeschen, aufnahmeDatei, speicherStand, uebungSpeichern, bilderLaden, stueckeLaden, pcmLaden } from './db.js?v=2300';
-import { koerperMessen } from './koerper.js?v=2300';
-import { coachTeil } from './coach.js?v=2300';
-import { eigeneBegriffe, eigenenHinzufuegen, eigenenLoeschen } from './begriffe.js?v=2300';
-import { klaraDatei, dateiAbgeben } from './sicherung.js?v=2300';
-import { artName, aufbauName } from './auswertung.js?v=2300';
-import * as I from './impulse.js?v=2300';
-import { messen, MODELLE, luftHolen } from './messung.js?v=2300';
-import { wachAn, wachAus, wachOk, erkennungSchliessen } from './geraet.js?v=2300';
-import { lauf, laufend, koerperModus, setzeKoerperModus, absturzPruefen } from './messlauf.js?v=2300';
+import { h, fuelle, kopf, geheZu, datumText, mb, klappe, menue, zurueckZiel } from './ui.js?v=2400';
+import { fmtZeit, laden } from './store.js?v=2400';
+import { uebungLaden, alleUebungen, uebungLoeschen, aufnahmeDatei, speicherStand, uebungSpeichern, bilderLaden, stueckeLaden, pcmLaden } from './db.js?v=2400';
+import { koerperMessen } from './koerper.js?v=2400';
+import { coachTeil } from './coach.js?v=2400';
+import { eigeneBegriffe, eigenenHinzufuegen, eigenenLoeschen } from './begriffe.js?v=2400';
+import { klaraDatei, dateiAbgeben } from './sicherung.js?v=2400';
+import { artName, aufbauName } from './auswertung.js?v=2400';
+import * as I from './impulse.js?v=2400';
+import { messen, MODELLE, luftHolen } from './messung.js?v=2400';
+import { wachAn, wachAus, wachOk, erkennungSchliessen } from './geraet.js?v=2400';
+import { lauf, laufend, koerperModus, setzeKoerperModus, absturzPruefen } from './messlauf.js?v=2400';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const ENDE = { speicherfehler: 'Fehler beim Speichern', abbruch: 'Aufnahme wurde unterbrochen', tippen: 'Fertig getippt', handzeichen: 'Handzeichen', schweigen: 'Schweigen', automatisch: 'automatisch nach 10 Minuten Überziehung' };

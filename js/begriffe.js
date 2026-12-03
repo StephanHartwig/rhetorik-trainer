@@ -1,6 +1,6 @@
 // Begriffe ziehen: zufällig, ohne Wiederholung, bis ein Vorrat durch ist.
 // Die eingebaute Liste wird nirgends angezeigt. Nur eigene Begriffe sind einsehbar.
-import { BEGRIFFE } from './begriffe-daten.js?v=2300';
+import { BEGRIFFE } from './begriffe-daten.js?v=2400';
 
 const K_VERBRAUCHT = 'rt.begriffe.verbraucht';
 const K_EIGENE = 'rt.begriffe.eigene';
@@ -31,15 +31,30 @@ export function eigenenHinzufuegen(text) {
 }
 export function eigenenLoeschen(text) { schreib(K_EIGENE, eigeneBegriffe().filter((x) => x !== text)); }
 
-// Zieht aus einem Vorrat ohne Wiederholung, bis er durch ist.
+// Kurzkennung eines Eintrags. Gemerkt wird nur sie, nicht der Text: So bleibt der Speicher auch bei langen Listen klein.
+export function kennung(t) {
+  let k = 2166136261;
+  for (let i = 0; i < t.length; i++) { k ^= t.charCodeAt(i); k = Math.imul(k, 16777619); }
+  return (k >>> 0).toString(36);
+}
+// Zieht aus einem Vorrat ohne Wiederholung, bis er durch ist. weg: die bisher verbrauchten Kennungen
+// (ältere Fassungen haben hier ganze Texte abgelegt; sie werden umgerechnet). Liefert { text, weg }.
+export function zieheNeu(alle, weg) {
+  if (!Array.isArray(alle) || !alle.length) return { text: '', weg: [] };
+  const da = new Set(alle.map(kennung));
+  let alt = new Set();
+  for (const x of Array.isArray(weg) ? weg : []) { const k = da.has(x) ? x : kennung(String(x)); if (da.has(k)) alt.add(k); }
+  if (alt.size >= da.size) alt = new Set();          // Vorrat durch: von vorn
+  const frei = alle.filter((t) => !alt.has(kennung(t)));
+  const text = frei[Math.floor(Math.random() * frei.length)];
+  alt.add(kennung(text));
+  return { text, weg: [...alt] };
+}
 function nimm(kat, alle) {
   const verbraucht = lies(K_VERBRAUCHT, {});
-  let weg = (Array.isArray(verbraucht[kat]) ? verbraucht[kat] : []).filter((t) => alle.includes(t));
-  if (weg.length >= alle.length) weg = [];           // Vorrat durch: von vorn
-  const frei = alle.filter((t) => !weg.includes(t));
-  const text = frei[Math.floor(Math.random() * frei.length)];
-  weg.push(text); verbraucht[kat] = weg; schreib(K_VERBRAUCHT, verbraucht);
-  return { text, kategorie: KATEGORIEN[kat] };
+  const z = zieheNeu(alle, verbraucht[kat]);
+  verbraucht[kat] = z.weg; schreib(K_VERBRAUCHT, verbraucht);
+  return { text: z.text, kategorie: KATEGORIEN[kat] };
 }
 
 // These für die Überzeugungsrede (mit vorgegebener Art des Einstiegs) oder Erzählanlass für die Geschichte.
