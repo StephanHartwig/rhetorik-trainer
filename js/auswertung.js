@@ -1,10 +1,11 @@
 // Auswertungspaket für den Coach bauen, Ergebniscode (RT1|…) lesen, Serie der Übungstage zählen.
-import { fmtZeit, tagSchluessel } from './store.js?v=2401';
+import { THEMEN } from './schwerpunkt.js?v=2402';
+import { fmtZeit, tagSchluessel } from './store.js?v=2402';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
-const AUFBAU = { klassisch: 'klassisch', frei: 'frei', these: 'Überzeugungsrede', geschichte: 'Geschichte' };
+const AUFBAU = { klassisch: 'klassisch', frei: 'frei', these: 'Überzeugungsrede', geschichte: 'Geschichte', eigen: 'eigene, vorbereitete Rede' };
 // Name der Übungsart für Listen und Überschriften
-export const artName = (u) => (u.modus === 'rede' && u.aufbau === 'these' ? 'Überzeugungsrede' : u.modus === 'rede' && u.aufbau === 'geschichte' ? 'Geschichte' : MODUS[u.modus] || u.modus);
+export const artName = (u) => (u.modus === 'rede' && u.aufbau === 'these' ? 'Überzeugungsrede' : u.modus === 'rede' && u.aufbau === 'geschichte' ? 'Geschichte' : u.modus === 'rede' && u.aufbau === 'eigen' ? 'Eigene Rede' : MODUS[u.modus] || u.modus);
 export const aufbauName = (u) => AUFBAU[u.aufbau] || u.aufbau || '';
 const komma = (x) => String(x).replace('.', ',');
 const vz = (x) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x);
@@ -25,6 +26,7 @@ export function paketText(u, opt = {}) {
   } else z.push('Aufgabe: ' + u.aufgabe);
   if (u.modus === 'rede') z.push('Aufbau: ' + aufbauName(u));
   if (u.einstieg) z.push('Einstieg (von der App vorgegeben): ' + u.einstieg);
+  if (u.stichworte) z.push('', 'GEPLANTE STICHWORTE (von der Person eingetragen' + (u.spicker ? ', beim Reden sichtbar' : ', beim Reden verborgen') + ')', u.stichworte, '');
   z.push('Bildausschnitt: ' + (u.typ === 'ton' ? 'nur Ton' : u.ausschnitt === 'ganz' ? 'Ganzkörper' : 'nah'));
   z.push('Zeit: Soll ' + fmtZeit(u.soll) + ' · Ist ' + fmtZeit(u.ist) + ' · Abweichung ' + vz(d) + ' s (' + vz(p) + ' %)');
 
@@ -81,6 +83,8 @@ export function paketText(u, opt = {}) {
     if (!opt.ohneWunsch) z.push('Sag in ein bis zwei Sätzen, was sich gegenüber dem vorigen Versuch verändert hat.');
   }
   if (opt.ohneWunsch) return z.join('\n');
+  if (u.schwerpunkt && THEMEN[u.schwerpunkt]) z.push('', 'SCHWERPUNKT DER WOCHE: ' + THEMEN[u.schwerpunkt].name, 'Daran arbeitet die Person diese Woche gezielt. Geh in der Bewertung ausdrücklich darauf ein.');
+  if (u.aufbau === 'eigen') z.push('', 'MASSSTAB EIGENE REDE', 'Die Person probt eine eigene, vorbereitete Rede; das Thema hat sie selbst gewählt. Bewerte wie gewohnt und prüfe zusätzlich: Sind die geplanten Stichworte erkennbar und in sinnvoller Reihenfolge umgesetzt? Was fehlte, was kam ungeplant dazu? Passt die Rede in die geplante Zeit? Sind keine Stichworte angegeben, bewerte Aufbau und roten Faden aus dem Transkript.');
   if (u.aufbau === 'these') z.push('', 'MASSSTAB ÜBERZEUGUNGSREDE', 'Die Aufgabe ist eine These, die verteidigt wird. Prüfe das ganze Gerüst: den vorgegebenen Einstieg, drei verschieden gestützte Argumente, ein Was-wäre-wenn-Bild für den Fall, dass niemand handelt, die Wiederholung der drei Punkte, eine klare Handlungsaufforderung und danach einen gesetzten Schlusspunkt. Nenne die Stelle, an der der vorgegebene Einstieg umgesetzt ist, oder sag, dass er fehlt.');
   if (u.aufbau === 'geschichte') z.push('', 'MASSSTAB GESCHICHTE', 'Die Aufgabe ist eine persönliche Geschichte in der vorgegebenen Zeit. Maßstab: ein einziges Erlebnis, Einstieg mitten in der Szene mit Ort und Zeit, Gegenwartsform, ein Wendepunkt, ein Schlusssatz mit der Lehre daraus. Das Gerüst mit drei Argumenten gilt hier nicht.');
   if (u.modus === 'pitch') z.push('', 'MASSSTAB PITCH', 'Das ist ein Pitch: die Kurzvorstellung des eigenen Angebots vor einem Netzwerk, in dem viele nacheinander sprechen. Bewerte nach dem Abschnitt „Modus Pitch“ deiner Anweisung: zuerst die Zeit, dann ob der Pitch auffällt und hängen bleibt, ob klar wird, was die Person für wen tut, ob eine konkrete Handlungsaufforderung kommt und ob der Schluss sitzt.' + (u.kniff ? ' Prüfe, ob der vorgegebene Kniff und die Tonart umgesetzt sind, und nenne die Stelle.' : '') + ' Schreib am Ende unter „So hätte dein Pitch klingen können“ einen Pitch wörtlich aus, der in die Soll-Zeit passt. Nutze dafür nur, was im Paket über das Angebot steht, und erfinde nichts dazu.');

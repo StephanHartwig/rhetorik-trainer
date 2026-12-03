@@ -1,21 +1,23 @@
 // Rhetorik-Trainer · Startbildschirm, Einstellungen, Seitenwechsel
-import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2401';
-import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2401';
-import { redeAblauf } from './rede.js?v=2401';
-import { uebungSeite, eigeneSeite } from './seiten.js?v=2401';
-import { verlaufSeite, startInfo } from './verlauf.js?v=2401';
-import { autoSeite } from './auto-seite.js?v=2401';
-import { lauf, laufend } from './messlauf.js?v=2401';
-import { autoStand } from './auto.js?v=2401';
-import { eigeneBegriffe } from './begriffe.js?v=2401';
-import { eigene } from './impulse.js?v=2401';
-import { heuteSeite, heuteStand } from './heute.js?v=2401';
-import { stimmeSeite } from './stimme.js?v=2401';
-import { merkSeite } from './merk.js?v=2401';
-import { uebungLaden } from './db.js?v=2401';
-import { PITCHZEITEN } from './pitch.js?v=2401';
+import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2402';
+import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2402';
+import { redeAblauf } from './rede.js?v=2402';
+import { uebungSeite, eigeneSeite } from './seiten.js?v=2402';
+import { verlaufSeite, startInfo } from './verlauf.js?v=2402';
+import { autoSeite } from './auto-seite.js?v=2402';
+import { lauf, laufend } from './messlauf.js?v=2402';
+import { autoStand } from './auto.js?v=2402';
+import { eigeneBegriffe } from './begriffe.js?v=2402';
+import { eigene } from './impulse.js?v=2402';
+import { heuteSeite, heuteStand } from './heute.js?v=2402';
+import { stimmeSeite } from './stimme.js?v=2402';
+import { merkSeite } from './merk.js?v=2402';
+import { probenSeite, redeSeite, redeHolen, alsAufgabe } from './proben.js?v=2402';
+import { THEMEN, bestimme, waehle } from './schwerpunkt.js?v=2402';
+import { uebungLaden, alleUebungen } from './db.js?v=2402';
+import { PITCHZEITEN } from './pitch.js?v=2402';
 
-const VERSION = 2401;
+const VERSION = 2402;
 // Ab 20.1 steckt die Unterstufe in der Zahl: 2001 wird als „20.1“ angezeigt.
 const fassungText = (n) => (n >= 1000 ? Math.floor(n / 100) + '.' + (n % 100) : String(n));
 const app = document.getElementById('app');
@@ -38,6 +40,20 @@ function updateKnopf() {
 function start() {
   const info = h('div', { class: 'startInfo' });
   startInfo(info);
+  // Schwerpunkt der Woche: erscheint, sobald drei gemessene Übungen da sind
+  const fokus = h('div', { class: 'startInfo' });
+  alleUebungen().then((alle) => {
+    const zeige = (s) => {
+      if (!s) return;
+      const T = THEMEN[s.thema];
+      const wahl = h('select', { class: 'auswahl', 'aria-label': 'Schwerpunkt ändern', onchange: () => zeige(waehle(wahl.value, alle)) }, Object.entries(THEMEN).map(([k, t]) => h('option', { value: k }, t.name)));
+      wahl.value = s.thema;
+      fuelle(fokus, h('div', { class: 'schwerpunkt' }, h('span', { class: 'grau' }, 'Schwerpunkt dieser Woche'), h('b', {}, T.name), h('span', {}, T.tipp),
+        s.schnitt != null ? h('span', { class: 'grau' }, 'Dein Schnitt bisher: ' + T.text(s.schnitt)) : null,
+        h('label', { class: 'auswahlZeile' }, h('span', {}, 'Ändern'), wahl)));
+    };
+    zeige(bestimme(alle));
+  }).catch(() => {});
   const n = heuteStand().erledigt;
   return [
     kopf('Rhetorik-Trainer', { zurueck: false, rechts: h('button', { class: 'rad', 'aria-label': 'Einstellungen', onclick: () => geheZu('#/einstellungen') }, '⚙︎') }),
@@ -45,12 +61,14 @@ function start() {
     h('button', { class: 'gross' + (n === 2 ? ' erledigt' : ''), onclick: () => geheZu('#/heute') }, n === 2 ? 'Heute geübt ✓' : 'Heute üben',
       h('small', {}, n === 2 ? 'Beide Aufgaben erledigt · antippen zum Auswerten' : n === 1 ? 'Aufgabe 1 erledigt · weiter mit Aufgabe 2 von 2' : '2 Aufgaben · Art und Reihenfolge überraschen dich')),
     info,
+    fokus,
     h('h2', {}, 'Freies Üben'),
     h('div', { class: 'raster' },
       h('button', { class: 'kachel', onclick: () => geheZu('#/rede') }, 'Stegreifrede'),
       h('button', { class: 'kachel', onclick: () => geheZu('#/schlag') }, 'Schlagfertigkeit'),
       h('button', { class: 'kachel', onclick: () => geheZu('#/einwand') }, 'Einwand'),
       h('button', { class: 'kachel', onclick: () => geheZu('#/pitch') }, 'Pitch'),
+      h('button', { class: 'kachel breitKachel', onclick: () => geheZu('#/proben') }, 'Eigene Rede proben'),
       h('button', { class: 'kachel', onclick: () => geheZu('#/stimme') }, 'Stimme aufwärmen'),
       h('button', { class: 'kachel', onclick: () => geheZu('#/ruhe') }, 'Aufregung dämpfen'),
       h('button', { class: 'kachel breitKachel', onclick: () => geheZu('#/merk') }, 'Merkzettel')),
@@ -149,11 +167,18 @@ function zeigen() {
   if (aufraeumen) { try { aufraeumen(); } catch (e) {} aufraeumen = null; }
   const pfad = location.hash.replace(/^#\/?/, '');
   // Woher kommt man? Danach richtet sich „Zurück“ auf der Ergebnisseite. Der Startbildschirm schließt alle Aufklappzeilen.
-  if (pfad.startsWith('uebung/') && !letzterPfad.startsWith('uebung/')) merkeHerkunft(letzterPfad.startsWith('nochmal/') ? '#/verlauf' : '#/' + letzterPfad);
+  if (pfad.startsWith('uebung/') && !letzterPfad.startsWith('uebung/')) merkeHerkunft(letzterPfad.startsWith('nochmal/') ? '#/verlauf' : letzterPfad.startsWith('probe/') ? '#/proben/' + letzterPfad.slice(6) : '#/' + letzterPfad);
   if (pfad === '') klappenVergessen();
   letzterPfad = pfad;
   window.scrollTo(0, 0);
   if (pfad === 'rede') { aufraeumen = redeAblauf(app, E, merke); return; }
+  if (pfad === 'proben') { aufraeumen = probenSeite(app); return; }
+  if (pfad.startsWith('proben/')) { aufraeumen = redeSeite(app, pfad.slice(7)); return; }
+  if (pfad.startsWith('probe/')) {
+    const r = redeHolen(pfad.slice(6));
+    if (!r) { geheZu('#/proben'); return; }
+    aufraeumen = redeAblauf(app, E, merke, { modus: 'rede', eigen: alsAufgabe(r) }); return;
+  }
   // Zweiter Versuch: dieselbe Aufgabe wie in einer früheren Übung
   if (pfad.startsWith('nochmal/')) {
     let weg = false, innen = null;

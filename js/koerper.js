@@ -1,7 +1,7 @@
 // Körpermessung am gespeicherten Video: Bild für Bild Körper und Gesicht erkennen, auswerten, Einzelbilder ablegen.
-import { poseLaden, gesichtLaden } from './geraet.js?v=2401';
-import { aufnahmeDatei, uebungSpeichern, bildSpeichern, bilderLoeschen } from './db.js?v=2401';
-import { koerperAuswerten, bildZeiten } from './koerper-rechnen.js?v=2401';
+import { poseLaden, gesichtLaden } from './geraet.js?v=2402';
+import { aufnahmeDatei, uebungSpeichern, bildSpeichern, bilderLoeschen } from './db.js?v=2402';
+import { koerperAuswerten, bildZeiten } from './koerper-rechnen.js?v=2402';
 
 const pause = () => new Promise((r) => setTimeout(r, 0));
 

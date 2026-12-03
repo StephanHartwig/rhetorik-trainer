@@ -1,10 +1,10 @@
 // Verlauf: Kurven und Liste aller Übungen. Dazu die Zeile für den Startbildschirm (Serie, Aufgabe für morgen).
-import { h, fuelle, kopf, geheZu, datumText, mb, chips, menue, istOffen, merkeOffen } from './ui.js?v=2401';
-import { fmtZeit } from './store.js?v=2401';
-import { alleUebungen, speicherStand, uebungLoeschen } from './db.js?v=2401';
-import { noteZahl, serie, aufgabeFuerMorgen, artName } from './auswertung.js?v=2401';
-import { sicherungBauen, sicherungPruefen, sicherungEinlesen, dateiAbgeben } from './sicherung.js?v=2401';
-import { entwirren } from './auto.js?v=2401';
+import { h, fuelle, kopf, geheZu, datumText, mb, chips, menue, istOffen, merkeOffen } from './ui.js?v=2402';
+import { fmtZeit } from './store.js?v=2402';
+import { alleUebungen, speicherStand, uebungLoeschen } from './db.js?v=2402';
+import { noteZahl, serie, aufgabeFuerMorgen, artName } from './auswertung.js?v=2402';
+import { sicherungBauen, sicherungPruefen, sicherungEinlesen, dateiAbgeben } from './sicherung.js?v=2402';
+import { entwirren } from './auto.js?v=2402';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const komma = (x) => String(x).replace('.', ',');
@@ -81,7 +81,7 @@ function sicherungTeil(anzahl) {
 
 const KURVEN = [['note', 'Note'], ['fuell', 'Füllwörter'], ['tempo', 'Tempo'], ['zeit', 'Zeit'], ['blick', 'Blick']];
 let kurveWahl = 'note', rubrik = 'alle';      // gilt, solange die App offen ist
-const RUBRIKEN = ['Stegreifrede', 'Überzeugungsrede', 'Geschichte', 'Schlagfertigkeit', 'Einwand', 'Pitch'];
+const RUBRIKEN = ['Stegreifrede', 'Überzeugungsrede', 'Geschichte', 'Schlagfertigkeit', 'Einwand', 'Pitch', 'Eigene Rede'];
 
 export function verlaufSeite(app) {
   let aktiv = true;

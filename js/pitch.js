@@ -1,8 +1,8 @@
 // Pitch: die Kurzvorstellung des eigenen Angebots in 30 bis 60 Sekunden.
 // Jeder pitcht sein eigenes Unternehmen: Angebot und Thema gibt der Nutzer selbst ein, sie bleiben auf dem Gerät.
 // Die App zieht auf Wunsch einen Kniff, mit dem der Pitch auffällt. Die eingebaute Liste wird nirgends angezeigt.
-import { PITCH } from './pitch-daten.js?v=2401';
-import { zieheNeu } from './begriffe.js?v=2401';
+import { PITCH } from './pitch-daten.js?v=2402';
+import { zieheNeu } from './begriffe.js?v=2402';
 
 const K = 'rt.pitch', K_WEG = 'rt.pitch.verbraucht';
 export const PITCHZEITEN = [[30, '30 s'], [45, '45 s'], [60, '60 s']];
