@@ -1,13 +1,13 @@
 // Ablauf einer Übung mit Aufnahme (Stegreifrede, Schlagfertigkeit, Einwand, Pitch):
 // Einrichten → Aufgabe (+ Vorbereitung) → Aufnahme mit Timer → Ergebnis
-import { h, fuelle, kopf, chips, klappe, geheZu, REDEZEITEN, mb } from './ui.js?v=2402';
-import { fmtZeit, signalFuer, tagSchluessel } from './store.js?v=2402';
-import { ziehe, zieheAus } from './begriffe.js?v=2402';
-import { zieheImpuls, zieheEinwand } from './impulse.js?v=2402';
-import { uebungSpeichern, uebungLoeschen, speicherStand } from './db.js?v=2402';
-import * as G from './geraet.js?v=2402';
-import { schwerpunktJetzt } from './schwerpunkt.js?v=2402';
-import { PITCHZEITEN, LAENGE, pitchAngaben, merkePitch, zieheKniff } from './pitch.js?v=2402';
+import { h, fuelle, kopf, chips, klappe, geheZu, REDEZEITEN, mb } from './ui.js?v=2403';
+import { fmtZeit, signalFuer, tagSchluessel } from './store.js?v=2403';
+import { ziehe, zieheAus } from './begriffe.js?v=2403';
+import { zieheImpuls, zieheEinwand } from './impulse.js?v=2403';
+import { uebungSpeichern, uebungLoeschen, speicherStand } from './db.js?v=2403';
+import * as G from './geraet.js?v=2403';
+import { schwerpunktJetzt } from './schwerpunkt.js?v=2403';
+import { PITCHZEITEN, LAENGE, pitchAngaben, merkePitch, zieheKniff } from './pitch.js?v=2403';
 
 const STILLE_SEK = 6;       // so lange Schweigen, dann Nachfrage (nur Ganzkörper)
 const FRAGE_SEK = 5;        // so lange läuft die Nachfrage

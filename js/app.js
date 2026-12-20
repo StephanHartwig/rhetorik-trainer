@@ -1,23 +1,23 @@
 // Rhetorik-Trainer · Startbildschirm, Einstellungen, Seitenwechsel
-import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2402';
-import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2402';
-import { redeAblauf } from './rede.js?v=2402';
-import { uebungSeite, eigeneSeite } from './seiten.js?v=2402';
-import { verlaufSeite, startInfo } from './verlauf.js?v=2402';
-import { autoSeite } from './auto-seite.js?v=2402';
-import { lauf, laufend } from './messlauf.js?v=2402';
-import { autoStand } from './auto.js?v=2402';
-import { eigeneBegriffe } from './begriffe.js?v=2402';
-import { eigene } from './impulse.js?v=2402';
-import { heuteSeite, heuteStand } from './heute.js?v=2402';
-import { stimmeSeite } from './stimme.js?v=2402';
-import { merkSeite } from './merk.js?v=2402';
-import { probenSeite, redeSeite, redeHolen, alsAufgabe } from './proben.js?v=2402';
-import { THEMEN, bestimme, waehle } from './schwerpunkt.js?v=2402';
-import { uebungLaden, alleUebungen } from './db.js?v=2402';
-import { PITCHZEITEN } from './pitch.js?v=2402';
+import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2403';
+import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2403';
+import { redeAblauf } from './rede.js?v=2403';
+import { uebungSeite, eigeneSeite } from './seiten.js?v=2403';
+import { verlaufSeite, startInfo } from './verlauf.js?v=2403';
+import { autoSeite } from './auto-seite.js?v=2403';
+import { lauf, laufend } from './messlauf.js?v=2403';
+import { autoStand } from './auto.js?v=2403';
+import { eigeneBegriffe } from './begriffe.js?v=2403';
+import { eigene } from './impulse.js?v=2403';
+import { heuteSeite, heuteStand } from './heute.js?v=2403';
+import { stimmeSeite } from './stimme.js?v=2403';
+import { merkSeite } from './merk.js?v=2403';
+import { probenSeite, redeSeite, redeHolen, alsAufgabe } from './proben.js?v=2403';
+import { THEMEN, bestimme, waehle } from './schwerpunkt.js?v=2403';
+import { uebungLaden, alleUebungen } from './db.js?v=2403';
+import { PITCHZEITEN } from './pitch.js?v=2403';
 
-const VERSION = 2402;
+const VERSION = 2403;
 // Ab 20.1 steckt die Unterstufe in der Zahl: 2001 wird als „20.1“ angezeigt.
 const fassungText = (n) => (n >= 1000 ? Math.floor(n / 100) + '.' + (n % 100) : String(n));
 const app = document.getElementById('app');
@@ -36,7 +36,34 @@ function updateKnopf() {
   return h('button', { class: 'breit rot', onclick: () => location.replace('./?v=' + Date.now()) }, 'Neue Fassung laden (' + fassungText(Number(neueFassung)) + ')');
 }
 
-// ---------- Startbildschirm ----------
+// ---------- Startbildschirm im Aufbau der Schaltzentrale (Fassung 24.3) ----------
+// Leiste, Himmel und Schaltzentrale werden einmal gebaut und danach wiederverwendet. Nur Darstellung: Die Kacheln führen
+// auf dieselben Seiten wie vorher. Fehlt der Baustein (js/neues-design.js), bleibt der bisherige Startbildschirm.
+const SZ = window.ndSchaltzentrale ? window.ndSchaltzentrale('rt.nd.') : null;
+let schaltzentrale = null;
+const KACHELN = [
+  ['rede', 'Stegreifrede', 'Aus dem Stand sprechen', 'uhr', ''], ['schlag', 'Schlagfertigkeit', 'Schnell antworten', 'funke', ''],
+  ['einwand', 'Einwand', 'Auf Einwände eingehen', 'frage', ''], ['pitch', 'Pitch', 'Kurz überzeugen', 'pfeil', ''],
+  ['proben', 'Eigene Rede proben', 'Deine eigene Rede', 'blatt', 'blau'], ['stimme', 'Stimme aufwärmen', 'Vor dem Sprechen', 'radar', 'blau'],
+  ['ruhe', 'Aufregung dämpfen', 'Ruhig werden', 'schild', 'blau'], ['merk', 'Merkzettel', 'Zum Nachlesen', 'liste', 'blau'],
+  ['verlauf', 'Verlauf', 'Deine Übungen', 'saeulen', 'lila'],
+];
+function schaltzentraleBauen() {
+  if (schaltzentrale || !SZ) return schaltzentrale;
+  const knoepfe = SZ.grund();
+  const rad = SZ.el('button', 'sz-rund', SZ.z('rad')); rad.type = 'button'; rad.title = 'Einstellungen'; rad.setAttribute('aria-label', 'Einstellungen');
+  rad.addEventListener('click', () => geheZu('#/einstellungen'));
+  SZ.leiste({ marke: ['Rhetorik-', 'Trainer'], bild: 'funke', aufMarke: () => window.scrollTo({ top: 0, behavior: 'smooth' }), rechts: [knoepfe, rad] });
+  schaltzentrale = SZ.zentrale({ bild: 'funke' });
+  schaltzentrale.setze(KACHELN.map(([ziel, titel, info, bild, farbe]) => ({ id: ziel, titel, info, bild, farbe, klick: () => geheZu('#/' + ziel) })));
+  return schaltzentrale;
+}
+function startNeu(teile) {
+  const z = schaltzentraleBauen();
+  z.kernZeigen(String(teile.n), 'von 2 Aufgaben heute', []);
+  const held = SZ.held('Rhetorik-', 'Trainer', teile.n === 2 ? 'Für heute ist alles geübt.' : 'Zwei kurze Aufgaben am Tag.');
+  return [held, teile.update, h('div', { class: 'sz-auftrag rt-heute' }, teile.heute), teile.info, teile.fokus, z.el, teile.fuss];
+}
 function start() {
   const info = h('div', { class: 'startInfo' });
   startInfo(info);
@@ -55,11 +82,14 @@ function start() {
     zeige(bestimme(alle));
   }).catch(() => {});
   const n = heuteStand().erledigt;
+  const heute = h('button', { class: 'gross' + (n === 2 ? ' erledigt' : ''), onclick: () => geheZu('#/heute') }, n === 2 ? 'Heute geübt ✓' : 'Heute üben',
+    h('small', {}, n === 2 ? 'Beide Aufgaben erledigt · antippen zum Auswerten' : n === 1 ? 'Aufgabe 1 erledigt · weiter mit Aufgabe 2 von 2' : '2 Aufgaben · Art und Reihenfolge überraschen dich'));
+  const fuss = h('div', { class: 'fuss warn' }, 'Vor dem Üben: Stromsparmodus aus (Batterie-Symbol nicht gelb).');
+  if (SZ) return startNeu({ n, heute, info, fokus, fuss, update: updateKnopf() });
   return [
     kopf('Rhetorik-Trainer', { zurueck: false, rechts: h('button', { class: 'rad', 'aria-label': 'Einstellungen', onclick: () => geheZu('#/einstellungen') }, '⚙︎') }),
     updateKnopf(),
-    h('button', { class: 'gross' + (n === 2 ? ' erledigt' : ''), onclick: () => geheZu('#/heute') }, n === 2 ? 'Heute geübt ✓' : 'Heute üben',
-      h('small', {}, n === 2 ? 'Beide Aufgaben erledigt · antippen zum Auswerten' : n === 1 ? 'Aufgabe 1 erledigt · weiter mit Aufgabe 2 von 2' : '2 Aufgaben · Art und Reihenfolge überraschen dich')),
+    heute,
     info,
     fokus,
     h('h2', {}, 'Freies Üben'),
@@ -73,7 +103,7 @@ function start() {
       h('button', { class: 'kachel', onclick: () => geheZu('#/ruhe') }, 'Aufregung dämpfen'),
       h('button', { class: 'kachel breitKachel', onclick: () => geheZu('#/merk') }, 'Merkzettel')),
     h('button', { class: 'breit', onclick: () => geheZu('#/verlauf') }, 'Verlauf'),
-    h('div', { class: 'fuss warn' }, 'Vor dem Üben: Stromsparmodus aus (Batterie-Symbol nicht gelb).'),
+    fuss,
   ];
 }
 
@@ -170,6 +200,7 @@ function zeigen() {
   if (pfad.startsWith('uebung/') && !letzterPfad.startsWith('uebung/')) merkeHerkunft(letzterPfad.startsWith('nochmal/') ? '#/verlauf' : letzterPfad.startsWith('probe/') ? '#/proben/' + letzterPfad.slice(6) : '#/' + letzterPfad);
   if (pfad === '') klappenVergessen();
   letzterPfad = pfad;
+  document.body.classList.toggle('rt-start', pfad === '' && !!SZ);   // Leiste und breite Fläche nur auf dem Startbildschirm
   window.scrollTo(0, 0);
   if (pfad === 'rede') { aufraeumen = redeAblauf(app, E, merke); return; }
   if (pfad === 'proben') { aufraeumen = probenSeite(app); return; }
@@ -205,6 +236,7 @@ function zeigen() {
   else seite = start();
   fuelle(app, seite);
 }
+schaltzentraleBauen();   // Himmel und Leiste stehen schon, bevor die erste Seite gezeigt wird
 window.addEventListener('hashchange', zeigen);
 zeigen();
 
