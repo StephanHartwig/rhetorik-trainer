@@ -1,10 +1,10 @@
 // Verlauf: Kurven und Liste aller Übungen. Dazu die Zeile für den Startbildschirm (Serie, Aufgabe für morgen).
-import { h, fuelle, kopf, geheZu, datumText, mb, chips, menue, istOffen, merkeOffen } from './ui.js?v=2405';
-import { fmtZeit } from './store.js?v=2405';
-import { alleUebungen, speicherStand, uebungLoeschen } from './db.js?v=2405';
-import { noteZahl, serie, aufgabeFuerMorgen, artName } from './auswertung.js?v=2405';
-import { sicherungBauen, sicherungPruefen, sicherungEinlesen, dateiAbgeben } from './sicherung.js?v=2405';
-import { entwirren } from './auto.js?v=2405';
+import { h, fuelle, kopf, geheZu, datumText, mb, chips, menue, istOffen, merkeOffen } from './ui.js?v=2406';
+import { fmtZeit } from './store.js?v=2406';
+import { alleUebungen, speicherStand, uebungLoeschen } from './db.js?v=2406';
+import { noteZahl, serie, aufgabeFuerMorgen, artName } from './auswertung.js?v=2406';
+import { sicherungBauen, sicherungPruefen, sicherungEinlesen, dateiAbgeben } from './sicherung.js?v=2406';
+import { entwirren } from './auto.js?v=2406';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const komma = (x) => String(x).replace('.', ',');

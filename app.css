@@ -98,8 +98,12 @@ input.text {
 /* Beim Sprechen bleibt das Kamerabild als kleines Bild oben rechts sichtbar (Stephans Wunsch, 20.12.2026).
    Bei „Ganzkörper“ steht das Gerät weit weg und die Uhr braucht die ganze Breite: dort bleibt es wie bisher unsichtbar. */
 .vorschau.versteckt { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); left: auto; bottom: auto;
-  width: 18vw; max-width: 110px; height: auto; aspect-ratio: 3 / 4; max-height: none; opacity: 1; pointer-events: none; border-radius: 12px; z-index: 3;
+  width: 32vw; max-width: 195px; height: auto; aspect-ratio: 3 / 4; max-height: none; opacity: 1; pointer-events: none; border-radius: 14px; z-index: 3;
   box-shadow: 0 0 0 1px rgba(255,255,255,.3), 0 6px 18px rgba(0,0,0,.6); }
+/* Das Bild ist gut dreimal so groß wie in 24.5 / 2.5 (Fläche). Damit es nichts verdeckt, stehen die Zeilen über der Uhr links daneben,
+   und die Uhr beginnt erst unter dem Bild. */
+.buehne-innen:not(.ganz) > .status, .buehne-innen:not(.ganz) > .artZeile { align-self: stretch; text-align: left; padding-right: calc(min(32vw, 195px) + 12px); }
+.buehne-innen:not(.ganz) > .artZeile { min-height: calc(min(32vw, 195px) * 4 / 3 - 36px); }
 .buehne-innen.ganz ~ .vorschau.versteckt { left: 0; right: auto; top: auto; bottom: 0; width: 2px; height: 2px; aspect-ratio: auto; opacity: .01; border-radius: 0; box-shadow: none; }
 .spieler { width: 100%; max-height: 50vh; border-radius: 16px; background: #000; display: block; margin: 12px 0 0; }
 audio.spieler { background: transparent; }

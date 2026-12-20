@@ -1,6 +1,6 @@
 // Einstellungsseite „Automatische Auswertung“: Schlüssel, Coach-Anweisung, Modell, Verbindungstest.
-import { h, fuelle, kopf, chips, klappe } from './ui.js?v=2405';
-import { AUTO_MODELLE, autoModell, setzeAutoModell, setzeSchluessel, setzeCoach, coachText, autoStand, verbindungTesten } from './auto.js?v=2405';
+import { h, fuelle, kopf, chips, klappe } from './ui.js?v=2406';
+import { AUTO_MODELLE, autoModell, setzeAutoModell, setzeSchluessel, setzeCoach, coachText, autoStand, verbindungTesten } from './auto.js?v=2406';
 
 export function autoSeite(app) {
   function zeichne(meldung, fehler) {

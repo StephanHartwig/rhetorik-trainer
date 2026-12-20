@@ -1,7 +1,7 @@
 // Impulse für die Schlagfertigkeit und Einwände ziehen: zufällig, ohne Wiederholung, bis ein Vorrat durch ist.
 // Die eingebauten Listen werden nirgends angezeigt. Nur eigene Einträge sind einsehbar.
-import { IMPULSE } from './impulse-daten.js?v=2405';
-import { zieheNeu } from './begriffe.js?v=2405';
+import { IMPULSE } from './impulse-daten.js?v=2406';
+import { zieheNeu } from './begriffe.js?v=2406';
 
 const K_VERBRAUCHT = 'rt.impulse.verbraucht';
 const K_EIGENE = { angriff: 'rt.impulse.eigene', einwand: 'rt.einwand.eigene' };

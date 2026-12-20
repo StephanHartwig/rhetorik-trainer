@@ -1,10 +1,10 @@
 // Tagesprogramm „Heute üben“: jeden Tag zwei Aufgaben (Stegreifrede und Schlagfertigkeit) in zufälliger Reihenfolge.
 // Was aufgedeckt wurde, steht für den Tag fest. Ein neuer Tag beginnt um 4:00 Uhr.
-import { h, fuelle, kopf, geheZu } from './ui.js?v=2405';
-import { tagSchluessel } from './store.js?v=2405';
-import { ziehe, zieheAus } from './begriffe.js?v=2405';
-import { zieheImpuls } from './impulse.js?v=2405';
-import { redeAblauf } from './rede.js?v=2405';
+import { h, fuelle, kopf, geheZu } from './ui.js?v=2406';
+import { tagSchluessel } from './store.js?v=2406';
+import { ziehe, zieheAus } from './begriffe.js?v=2406';
+import { zieheImpuls } from './impulse.js?v=2406';
+import { redeAblauf } from './rede.js?v=2406';
 
 const K = 'rt.heute';
 const NAME = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit' };
