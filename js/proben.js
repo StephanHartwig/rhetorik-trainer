@@ -1,7 +1,7 @@
 // Eigene Rede proben: Titel, Stichworte und Redezeit einer echten Rede eintragen und sie mit Aufnahme und Messung üben.
 // Die Reden bleiben auf dem Gerät. Der Coach bekommt die Stichworte mit dem Paket.
-import { h, fuelle, kopf, chips, geheZu } from './ui.js?v=2404';
-import { fmtZeit } from './store.js?v=2404';
+import { h, fuelle, kopf, chips, geheZu } from './ui.js?v=2405';
+import { fmtZeit } from './store.js?v=2405';
 
 const K = 'rt.reden';
 const MAX = 30;
