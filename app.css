@@ -95,15 +95,19 @@ input.text {
 
 /* Kamerabild und Abspieler */
 .vorschau { width: 100%; max-height: 36vh; object-fit: cover; border-radius: 16px; background: #000; transform: scaleX(-1); display: block; }
-/* Beim Sprechen bleibt das Kamerabild als kleines Bild oben rechts sichtbar (Stephans Wunsch, 20.12.2026).
-   Bei „Ganzkörper“ steht das Gerät weit weg und die Uhr braucht die ganze Breite: dort bleibt es wie bisher unsichtbar. */
-.vorschau.versteckt { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); left: auto; bottom: auto;
-  width: 32vw; max-width: 195px; height: auto; aspect-ratio: 3 / 4; max-height: none; opacity: 1; pointer-events: none; border-radius: 14px; z-index: 3;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.3), 0 6px 18px rgba(0,0,0,.6); }
-/* Das Bild ist gut dreimal so groß wie in 24.5 / 2.5 (Fläche). Damit es nichts verdeckt, stehen die Zeilen über der Uhr links daneben,
-   und die Uhr beginnt erst unter dem Bild. */
-.buehne-innen:not(.ganz) > .status, .buehne-innen:not(.ganz) > .artZeile { align-self: stretch; text-align: left; padding-right: calc(min(32vw, 195px) + 12px); }
-.buehne-innen:not(.ganz) > .artZeile { min-height: calc(min(32vw, 195px) * 4 / 3 - 36px); }
+/* Beim Sprechen bleibt das Kamerabild sichtbar – so groß wie vor dem Start (Stephans Wunsch, 20.12.2026): volle Breite, oben.
+   Damit darunter alles Platz hat, sind Uhr und „Fertig“ auf dieser Bühne etwas kleiner.
+   Bei „Ganzkörper“ steht das Gerät weit weg und die Uhr braucht den ganzen Bildschirm: dort bleibt das Bild wie bisher unsichtbar. */
+.vorschau.versteckt { position: static; order: -1; flex: none; width: 100%; height: auto; max-height: 30vh; opacity: 1; pointer-events: none; margin-bottom: 8px; }
+.buehne-innen.ganz ~ .vorschau.versteckt { position: fixed; order: 0; left: 0; bottom: 0; width: 2px; height: 2px; max-height: none; opacity: .01; margin: 0; }
+.buehne-innen:not(.ganz) { gap: 4px; }
+.buehne-innen:not(.ganz) > .status { font-size: 17px; min-height: 22px; }
+.buehne-innen:not(.ganz) > .artZeile { font-size: 4.3vw; }
+.buehne-innen:not(.ganz) > .artZeile b { font-size: 5.2vw; }
+.buehne-innen:not(.ganz) > .uhr { font-size: 17vw; margin: 2px 0; }
+.buehne-innen:not(.ganz) > .uhr[data-laenge="6"] { font-size: 15vw; }
+.buehne-innen:not(.ganz) .gross.fertig { min-height: 76px; padding: 12px 18px; font-size: 26px; }
+.buehne-innen:not(.ganz) .breit.leise { min-height: 48px; margin-top: 6px; padding: 8px 16px; }
 .buehne-innen.ganz ~ .vorschau.versteckt { left: 0; right: auto; top: auto; bottom: 0; width: 2px; height: 2px; aspect-ratio: auto; opacity: .01; border-radius: 0; box-shadow: none; }
 .spieler { width: 100%; max-height: 50vh; border-radius: 16px; background: #000; display: block; margin: 12px 0 0; }
 audio.spieler { background: transparent; }

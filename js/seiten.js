@@ -1,17 +1,17 @@
 // Ergebnis einer Übung, Verlaufsliste, eigene Begriffe
-import { h, fuelle, kopf, geheZu, datumText, mb, klappe, menue, zurueckZiel } from './ui.js?v=2406';
-import { fmtZeit, laden } from './store.js?v=2406';
-import { uebungLaden, alleUebungen, uebungLoeschen, aufnahmeDatei, speicherStand, uebungSpeichern, bilderLaden, stueckeLaden, pcmLaden } from './db.js?v=2406';
-import { koerperMessen } from './koerper.js?v=2406';
-import { coachTeil } from './coach.js?v=2406';
-import { eigeneBegriffe, eigenenHinzufuegen, eigenenLoeschen } from './begriffe.js?v=2406';
-import { klaraDatei, dateiAbgeben } from './sicherung.js?v=2406';
-import { THEMEN, lies as schwerpunktStand, schwerpunktJetzt } from './schwerpunkt.js?v=2406';
-import { artName, aufbauName, kurzwerte, vergleichZeilen } from './auswertung.js?v=2406';
-import * as I from './impulse.js?v=2406';
-import { messen, MODELLE, luftHolen } from './messung.js?v=2406';
-import { wachAn, wachAus, wachOk, erkennungSchliessen } from './geraet.js?v=2406';
-import { lauf, laufend, koerperModus, setzeKoerperModus, absturzPruefen } from './messlauf.js?v=2406';
+import { h, fuelle, kopf, geheZu, datumText, mb, klappe, menue, zurueckZiel } from './ui.js?v=2407';
+import { fmtZeit, laden } from './store.js?v=2407';
+import { uebungLaden, alleUebungen, uebungLoeschen, aufnahmeDatei, speicherStand, uebungSpeichern, bilderLaden, stueckeLaden, pcmLaden } from './db.js?v=2407';
+import { koerperMessen } from './koerper.js?v=2407';
+import { coachTeil } from './coach.js?v=2407';
+import { eigeneBegriffe, eigenenHinzufuegen, eigenenLoeschen } from './begriffe.js?v=2407';
+import { klaraDatei, dateiAbgeben } from './sicherung.js?v=2407';
+import { THEMEN, lies as schwerpunktStand, schwerpunktJetzt } from './schwerpunkt.js?v=2407';
+import { artName, aufbauName, kurzwerte, vergleichZeilen } from './auswertung.js?v=2407';
+import * as I from './impulse.js?v=2407';
+import { messen, MODELLE, luftHolen } from './messung.js?v=2407';
+import { wachAn, wachAus, wachOk, erkennungSchliessen } from './geraet.js?v=2407';
+import { lauf, laufend, koerperModus, setzeKoerperModus, absturzPruefen } from './messlauf.js?v=2407';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const ENDE = { speicherfehler: 'Fehler beim Speichern', abbruch: 'Aufnahme wurde unterbrochen', tippen: 'Fertig getippt', handzeichen: 'Handzeichen', schweigen: 'Schweigen', automatisch: 'automatisch nach 10 Minuten Überziehung' };
