@@ -1,23 +1,23 @@
 // Rhetorik-Trainer · Startbildschirm, Einstellungen, Seitenwechsel
-import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2403';
-import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2403';
-import { redeAblauf } from './rede.js?v=2403';
-import { uebungSeite, eigeneSeite } from './seiten.js?v=2403';
-import { verlaufSeite, startInfo } from './verlauf.js?v=2403';
-import { autoSeite } from './auto-seite.js?v=2403';
-import { lauf, laufend } from './messlauf.js?v=2403';
-import { autoStand } from './auto.js?v=2403';
-import { eigeneBegriffe } from './begriffe.js?v=2403';
-import { eigene } from './impulse.js?v=2403';
-import { heuteSeite, heuteStand } from './heute.js?v=2403';
-import { stimmeSeite } from './stimme.js?v=2403';
-import { merkSeite } from './merk.js?v=2403';
-import { probenSeite, redeSeite, redeHolen, alsAufgabe } from './proben.js?v=2403';
-import { THEMEN, bestimme, waehle } from './schwerpunkt.js?v=2403';
-import { uebungLaden, alleUebungen } from './db.js?v=2403';
-import { PITCHZEITEN } from './pitch.js?v=2403';
+import { laden, speichern, STANDARD, GRENZEN, fmtZeit, signalFuer } from './store.js?v=2404';
+import { h, fuelle, kopf, chips, regler, klappe, geheZu, REDEZEITEN, klappenVergessen, merkeHerkunft } from './ui.js?v=2404';
+import { redeAblauf } from './rede.js?v=2404';
+import { uebungSeite, eigeneSeite } from './seiten.js?v=2404';
+import { verlaufSeite, startInfo } from './verlauf.js?v=2404';
+import { autoSeite } from './auto-seite.js?v=2404';
+import { lauf, laufend } from './messlauf.js?v=2404';
+import { autoStand } from './auto.js?v=2404';
+import { eigeneBegriffe } from './begriffe.js?v=2404';
+import { eigene } from './impulse.js?v=2404';
+import { heuteSeite, heuteStand } from './heute.js?v=2404';
+import { stimmeSeite } from './stimme.js?v=2404';
+import { merkSeite } from './merk.js?v=2404';
+import { probenSeite, redeSeite, redeHolen, alsAufgabe } from './proben.js?v=2404';
+import { THEMEN, bestimme, waehle } from './schwerpunkt.js?v=2404';
+import { uebungLaden, alleUebungen } from './db.js?v=2404';
+import { PITCHZEITEN } from './pitch.js?v=2404';
 
-const VERSION = 2403;
+const VERSION = 2404;
 // Ab 20.1 steckt die Unterstufe in der Zahl: 2001 wird als „20.1“ angezeigt.
 const fassungText = (n) => (n >= 1000 ? Math.floor(n / 100) + '.' + (n % 100) : String(n));
 const app = document.getElementById('app');

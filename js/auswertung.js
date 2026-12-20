@@ -1,6 +1,6 @@
 // Auswertungspaket für den Coach bauen, Ergebniscode (RT1|…) lesen, Serie der Übungstage zählen.
-import { THEMEN } from './schwerpunkt.js?v=2403';
-import { fmtZeit, tagSchluessel } from './store.js?v=2403';
+import { THEMEN } from './schwerpunkt.js?v=2404';
+import { fmtZeit, tagSchluessel } from './store.js?v=2404';
 
 const MODUS = { rede: 'Stegreifrede', schlag: 'Schlagfertigkeit', einwand: 'Einwand', pitch: 'Pitch' };
 const AUFBAU = { klassisch: 'klassisch', frei: 'frei', these: 'Überzeugungsrede', geschichte: 'Geschichte', eigen: 'eigene, vorbereitete Rede' };
